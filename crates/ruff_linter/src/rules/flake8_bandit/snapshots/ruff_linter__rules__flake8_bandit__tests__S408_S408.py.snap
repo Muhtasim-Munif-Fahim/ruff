@@ -7,6 +7,7 @@ S408 `xml.dom.minidom` is vulnerable to XML attacks
 1 | from xml.dom.minidom import parseString  # S408
   |      ^^^^^^^^^^^^^^^
 2 | import xml.dom.minidom  # S408
+3 | from xml.dom.minidom import Comment, Document, Element, Node
   |
 
 S408 `xml.dom.minidom` is vulnerable to XML attacks
@@ -15,4 +16,6 @@ S408 `xml.dom.minidom` is vulnerable to XML attacks
 1 | from xml.dom.minidom import parseString  # S408
 2 | import xml.dom.minidom  # S408
   |        ^^^^^^^^^^^^^^^
+3 | from xml.dom.minidom import Comment, Document, Element, Node
+4 | from xml.dom.minidom import Element as DOMElement
   |

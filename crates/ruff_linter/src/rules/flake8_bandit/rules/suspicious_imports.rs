@@ -363,6 +363,46 @@ impl Violation for SuspiciousPyghmiImport {
     }
 }
 
+fn is_safe_xml_dom_minidom_import(name: &str) -> bool {
+    matches!(
+        name,
+        "Attr"
+            | "CDATASection"
+            | "CharacterData"
+            | "Comment"
+            | "DOMImplementation"
+            | "Document"
+            | "DocumentFragment"
+            | "DocumentType"
+            | "Element"
+            | "Entity"
+            | "NamedNodeMap"
+            | "Node"
+            | "Notation"
+            | "ProcessingInstruction"
+            | "Text"
+            | "TypeInfo"
+    )
+}
+
+fn is_safe_xml_dom_pulldom_import(name: &str) -> bool {
+    matches!(
+        name,
+        "CHARACTERS"
+            | "COMMENT"
+            | "DOMEventStream"
+            | "END_DOCUMENT"
+            | "END_ELEMENT"
+            | "ErrorHandler"
+            | "IGNORABLE_WHITESPACE"
+            | "PROCESSING_INSTRUCTION"
+            | "PullDOM"
+            | "SAX2DOM"
+            | "START_DOCUMENT"
+            | "START_ELEMENT"
+    )
+}
+
 /// S401, S402, S403, S404, S405, S406, S407, S408, S409, S410, S411, S412, S413, S415
 pub(crate) fn suspicious_imports(checker: &Checker, stmt: &Stmt) {
     // Skip stub files.
@@ -507,16 +547,26 @@ pub(crate) fn suspicious_imports(checker: &Checker, stmt: &Stmt) {
                         .report_diagnostic_if_enabled(SuspiciousXmlExpatImport, identifier.range());
                 }
                 "xml.dom.minidom" => {
-                    checker.report_diagnostic_if_enabled(
-                        SuspiciousXmlMinidomImport,
-                        identifier.range(),
-                    );
+                    if names
+                        .iter()
+                        .any(|name| !is_safe_xml_dom_minidom_import(name.name.as_str()))
+                    {
+                        checker.report_diagnostic_if_enabled(
+                            SuspiciousXmlMinidomImport,
+                            identifier.range(),
+                        );
+                    }
                 }
                 "xml.dom.pulldom" => {
-                    checker.report_diagnostic_if_enabled(
-                        SuspiciousXmlPulldomImport,
-                        identifier.range(),
-                    );
+                    if names
+                        .iter()
+                        .any(|name| !is_safe_xml_dom_pulldom_import(name.name.as_str()))
+                    {
+                        checker.report_diagnostic_if_enabled(
+                            SuspiciousXmlPulldomImport,
+                            identifier.range(),
+                        );
+                    }
                 }
                 "lxml" => {
                     checker.report_diagnostic_if_enabled(SuspiciousLxmlImport, identifier.range());
